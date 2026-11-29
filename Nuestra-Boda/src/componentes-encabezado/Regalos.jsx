@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -14,12 +13,22 @@ import {
 // GUSTAVO & SHARON
 // ==========================================
 
-const DATOS_BANCARIOS = {
-  banco: "Banco Azteca",
-  cuenta: "2057 0160 9346 24",
-  titular: "Gustavo Amilcar Sánchez López",
-  concepto: "G & S",
-};
+const DATOS_BANCARIOS = [
+  {
+    banco: "Banco Azteca",
+    cuenta: "1271 1300 1609 3462 48",
+    titular: "Gustavo Amilcar Sánchez López",
+    concepto: "G & S",
+    tipo: "CLABE interbancaria (SPEI)",
+  },
+  {
+    banco: "Banamex",
+    cuenta: "002832905335915652",
+    titular: "Sharon Mayary Conde Fermin",
+    concepto: "G & S",
+    tipo: "CLABE interbancaria (SPEI)",
+  },
+];
 
 // ==========================================
 // PALETA DE COLORES
@@ -40,36 +49,38 @@ const COLORES = {
 
 const Regalos = () => {
   const [mostrarModal, setMostrarModal] = useState(false);
-  const [copiado, setCopiado] = useState(false);
-  const [errorCopia, setErrorCopia] = useState(false);
+  const [copiado, setCopiado] = useState(null);
+  const [errorCopia, setErrorCopia] = useState(null);
 
   // ==========================================
   // COPIAR NÚMERO DE CUENTA
   // ==========================================
 
-  const copiarCuenta = async () => {
+  const copiarCuenta = async (datos) => {
     try {
-      // Copiamos solamente los números,
-      // sin espacios, para facilitar la transferencia.
       const cuentaSinEspacios =
-        DATOS_BANCARIOS.cuenta.replace(/\s/g, "");
+        datos.cuenta.replace(/\s/g, "");
 
       await navigator.clipboard.writeText(
         cuentaSinEspacios
       );
 
-      setCopiado(true);
-      setErrorCopia(false);
+      setCopiado(datos.cuenta);
+      setErrorCopia(null);
 
       setTimeout(() => {
-        setCopiado(false);
+        setCopiado((actual) =>
+          actual === datos.cuenta ? null : actual
+        );
       }, 2500);
     } catch (error) {
-      setCopiado(false);
-      setErrorCopia(true);
+      setCopiado(null);
+      setErrorCopia(datos.cuenta);
 
       setTimeout(() => {
-        setErrorCopia(false);
+        setErrorCopia((actual) =>
+          actual === datos.cuenta ? null : actual
+        );
       }, 3000);
     }
   };
@@ -160,7 +171,6 @@ const Regalos = () => {
             sm:pt-20
           "
         >
-
           {/* ======================================
               SUBTÍTULO
           ====================================== */}
@@ -234,34 +244,34 @@ const Regalos = () => {
           </div>
 
           {/* ======================================
-    ÍCONO DECORATIVO DE REGALO
-====================================== */}
+              ÍCONO DECORATIVO DE REGALO
+          ====================================== */}
 
-<motion.div
-  initial={{ opacity: 0, y: 15 }}
-  whileInView={{ opacity: 1, y: 0 }}
-  viewport={{ once: true }}
-  transition={{ duration: 0.7 }}
-  className="
-    mx-auto mt-10
-    flex h-28 w-28
-    items-center justify-center
-    rounded-full border
-    sm:h-32 sm:w-32
-  "
-  style={{
-    backgroundColor: COLORES.marfil,
-    borderColor: COLORES.cafe,
-  }}
->
-  <Gift
-    size={54}
-    strokeWidth={1.2}
-    style={{
-      color: COLORES.naranja,
-    }}
-  />
-</motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="
+              mx-auto mt-10
+              flex h-28 w-28
+              items-center justify-center
+              rounded-full border
+              sm:h-32 sm:w-32
+            "
+            style={{
+              backgroundColor: COLORES.marfil,
+              borderColor: COLORES.cafe,
+            }}
+          >
+            <Gift
+              size={54}
+              strokeWidth={1.2}
+              style={{
+                color: COLORES.naranja,
+              }}
+            />
+          </motion.div>
 
           {/* ======================================
               MENSAJE
@@ -287,7 +297,10 @@ const Regalos = () => {
             <br />
             <br />
 
-            Si deseas tener un detalle adicional con nosotros, puedes hacerlo mediante un regalo físico o una transferencia bancaria. ¡Agradecemos de corazón tus muestras de cariño!
+            Si deseas tener un detalle adicional con nosotros,
+            puedes hacerlo mediante un regalo físico o una
+            transferencia bancaria. ¡Agradecemos de corazón
+            tus muestras de cariño!
           </p>
 
           {/* ======================================
@@ -331,7 +344,6 @@ const Regalos = () => {
 
             Ver datos bancarios
           </motion.button>
-
         </div>
       </motion.div>
 
@@ -358,17 +370,15 @@ const Regalos = () => {
             className="
               fixed inset-0
               z-[9999]
-              flex items-center
+              flex items-start
               justify-center
               overflow-y-auto
               px-5 py-8
             "
             style={{
-              // Fondo sólido sin blur.
               backgroundColor: COLORES.cafeOscuro,
             }}
           >
-
             {/* ======================================
                 TARJETA DEL MODAL
             ====================================== */}
@@ -416,7 +426,6 @@ const Regalos = () => {
                 borderColor: COLORES.cafe,
               }}
             >
-
               {/* ======================================
                   CERRAR MODAL
               ====================================== */}
@@ -516,221 +525,269 @@ const Regalos = () => {
               />
 
               {/* ======================================
-                  BANCO
+                  OPCIONES BANCARIAS
               ====================================== */}
 
-              <p
-                className="
-                  text-xs uppercase
-                  tracking-[0.2em]
-                "
-                style={{
-                  color: COLORES.cafe,
-                  fontFamily: "'Playfair Display', serif",
-                }}
-              >
-                Banco
-              </p>
+              {DATOS_BANCARIOS.map((datos, index) => (
+                <div key={datos.cuenta}>
+                  {/* ======================================
+                      SEPARADOR ENTRE CUENTAS
+                  ====================================== */}
 
-              <h4
-                className="
-                  mt-2 text-2xl
-                  sm:text-3xl
-                "
-                style={{
-                  color: COLORES.cafeOscuro,
-                  fontFamily: "'Playfair Display', serif",
-                }}
-              >
-                {DATOS_BANCARIOS.banco}
-              </h4>
+                  {index > 0 && (
+                    <div
+                      className="
+                        mx-auto my-9
+                        flex items-center
+                        justify-center gap-4
+                      "
+                    >
+                      <span
+                        className="h-px flex-1"
+                        style={{
+                          backgroundColor: COLORES.cafe,
+                        }}
+                      />
 
-              {/* ======================================
-                  NÚMERO DE CUENTA
-              ====================================== */}
+                      <Heart
+                        size={15}
+                        strokeWidth={1.3}
+                        style={{
+                          color: COLORES.naranja,
+                        }}
+                      />
 
-              <div
-                className="
-                  mt-7 rounded-2xl
-                  border px-3 py-5
-                "
-                style={{
-                  backgroundColor: COLORES.marfil,
-                  borderColor: COLORES.cafe,
-                }}
-              >
-                <p
-                  className="
-                    text-xs uppercase
-                    tracking-[0.15em]
-                  "
-                  style={{
-                    color: COLORES.cafe,
-                  }}
-                >
-                  Número de cuenta
-                </p>
+                      <span
+                        className="h-px flex-1"
+                        style={{
+                          backgroundColor: COLORES.cafe,
+                        }}
+                      />
+                    </div>
+                  )}
 
-                <p
-                  className="
-                    mt-3
-                    break-words
-                    text-lg
-                    tracking-[0.08em]
-                    sm:text-xl
-                  "
-                  style={{
-                    color: COLORES.cafeOscuro,
-                    fontFamily: "'Playfair Display', serif",
-                  }}
-                >
-                  {DATOS_BANCARIOS.cuenta}
-                </p>
-              </div>
+                  {/* ======================================
+                      BANCO
+                  ====================================== */}
 
-              {/* ======================================
-                  TITULAR
-              ====================================== */}
+                  <p
+                    className="
+                      text-xs uppercase
+                      tracking-[0.2em]
+                    "
+                    style={{
+                      color: COLORES.cafe,
+                      fontFamily: "'Playfair Display', serif",
+                    }}
+                  >
+                    Banco
+                  </p>
 
-              <div className="mt-7">
-                <p
-                  className="
-                    text-xs uppercase
-                    tracking-[0.18em]
-                  "
-                  style={{
-                    color: COLORES.cafe,
-                  }}
-                >
-                  Titular de la cuenta
-                </p>
+                  <h4
+                    className="
+                      mt-2 text-2xl
+                      sm:text-3xl
+                    "
+                    style={{
+                      color: COLORES.cafeOscuro,
+                      fontFamily: "'Playfair Display', serif",
+                    }}
+                  >
+                    {datos.banco}
+                  </h4>
 
-                <p
-                  className="
-                    mt-2 text-base
-                    leading-relaxed
-                    sm:text-lg
-                  "
-                  style={{
-                    color: COLORES.cafeOscuro,
-                    fontFamily: "'Playfair Display', serif",
-                  }}
-                >
-                  {DATOS_BANCARIOS.titular}
-                </p>
-              </div>
+                  {/* ======================================
+                      NÚMERO DE CUENTA O CLABE
+                  ====================================== */}
 
-              {/* ======================================
-                  CONCEPTO
-              ====================================== */}
+                  <div
+                    className="
+                      mt-7 rounded-2xl
+                      border px-3 py-5
+                    "
+                    style={{
+                      backgroundColor: COLORES.marfil,
+                      borderColor: COLORES.cafe,
+                    }}
+                  >
+                    <p
+                      className="
+                        text-xs uppercase
+                        tracking-[0.15em]
+                      "
+                      style={{
+                        color: COLORES.cafe,
+                      }}
+                    >
+                      {datos.tipo}
+                    </p>
 
-              <div className="mt-6">
-                <p
-                  className="
-                    text-xs uppercase
-                    tracking-[0.18em]
-                  "
-                  style={{
-                    color: COLORES.cafe,
-                  }}
-                >
-                  Concepto de transferencia
-                </p>
+                    <p
+                      className="
+                        mt-3
+                        break-all
+                        text-lg
+                        tracking-[0.08em]
+                        sm:text-xl
+                        select-all
+                      "
+                      style={{
+                        color: COLORES.cafeOscuro,
+                        fontFamily: "'Playfair Display', serif",
+                      }}
+                    >
+                      {datos.cuenta}
+                    </p>
+                  </div>
 
-                <p
-                  className="
-                    mt-2 text-xl
-                  "
-                  style={{
-                    color: COLORES.cafeOscuro,
-                    fontFamily: "'Playfair Display', serif",
-                  }}
-                >
-                  {DATOS_BANCARIOS.concepto}
-                </p>
-              </div>
+                  {/* ======================================
+                      TITULAR
+                  ====================================== */}
 
-              {/* ======================================
-                  BOTÓN COPIAR CUENTA
-              ====================================== */}
+                  <div className="mt-7">
+                    <p
+                      className="
+                        text-xs uppercase
+                        tracking-[0.18em]
+                      "
+                      style={{
+                        color: COLORES.cafe,
+                      }}
+                    >
+                      Titular de la cuenta
+                    </p>
 
-              <motion.button
-                type="button"
-                onClick={copiarCuenta}
-                whileHover={{
-                  scale: 1.03,
-                }}
-                whileTap={{
-                  scale: 0.97,
-                }}
-                className="
-                  mt-9
-                  flex w-full
-                  items-center
-                  justify-center
-                  gap-3
-                  rounded-full
-                  px-5 py-4
-                  text-sm
-                  sm:text-base
-                "
-                style={{
-                  backgroundColor: COLORES.cafe,
-                  color: COLORES.blanco,
-                  fontFamily: "'Playfair Display', serif",
-                }}
-              >
-                {copiado ? (
-                  <>
-                    <Check size={19} />
-                    Número copiado
-                  </>
-                ) : (
-                  <>
-                    <Copy
-                      size={18}
-                      strokeWidth={1.5}
-                    />
-                    Copiar número de cuenta
-                  </>
-                )}
-              </motion.button>
+                    <p
+                      className="
+                        mt-2 text-base
+                        leading-relaxed
+                        sm:text-lg
+                      "
+                      style={{
+                        color: COLORES.cafeOscuro,
+                        fontFamily: "'Playfair Display', serif",
+                      }}
+                    >
+                      {datos.titular}
+                    </p>
+                  </div>
 
-              {/* ======================================
-                  CONFIRMACIÓN DE COPIA
-              ====================================== */}
+                  {/* ======================================
+                      CONCEPTO
+                  ====================================== */}
 
-              {copiado && (
-                <motion.p
-                  initial={{
-                    opacity: 0,
-                    y: 8,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  className="mt-4 text-sm"
-                  style={{
-                    color: COLORES.cafe,
-                    fontFamily: "'Playfair Display', serif",
-                  }}
-                >
-                  ¡Número copiado correctamente!
-                </motion.p>
-              )}
+                  <div className="mt-6">
+                    <p
+                      className="
+                        text-xs uppercase
+                        tracking-[0.18em]
+                      "
+                      style={{
+                        color: COLORES.cafe,
+                      }}
+                    >
+                      Concepto de transferencia
+                    </p>
 
-              {errorCopia && (
-                <p
-                  className="mt-4 text-sm"
-                  style={{
-                    color: COLORES.naranja,
-                  }}
-                >
-                  No se pudo copiar automáticamente.
-                  Puedes seleccionar el número de cuenta.
-                </p>
-              )}
+                    <p
+                      className="
+                        mt-2 text-xl
+                      "
+                      style={{
+                        color: COLORES.cafeOscuro,
+                        fontFamily: "'Playfair Display', serif",
+                      }}
+                    >
+                      {datos.concepto}
+                    </p>
+                  </div>
+
+                  {/* ======================================
+                      BOTÓN COPIAR CUENTA
+                  ====================================== */}
+
+                  <motion.button
+                    type="button"
+                    onClick={() => copiarCuenta(datos)}
+                    whileHover={{
+                      scale: 1.03,
+                    }}
+                    whileTap={{
+                      scale: 0.97,
+                    }}
+                    className="
+                      mt-9
+                      flex w-full
+                      items-center
+                      justify-center
+                      gap-3
+                      rounded-full
+                      px-5 py-4
+                      text-sm
+                      sm:text-base
+                    "
+                    style={{
+                      backgroundColor: COLORES.cafe,
+                      color: COLORES.blanco,
+                      fontFamily: "'Playfair Display', serif",
+                    }}
+                  >
+                    {copiado === datos.cuenta ? (
+                      <>
+                        <Check size={19} />
+                        Número copiado
+                      </>
+                    ) : (
+                      <>
+                        <Copy
+                          size={18}
+                          strokeWidth={1.5}
+                        />
+
+                        {datos.tipo === "Número de cuenta"
+                          ? "Copiar número de cuenta"
+                          : "Copiar CLABE interbancaria"}
+                      </>
+                    )}
+                  </motion.button>
+
+                  {/* ======================================
+                      CONFIRMACIÓN DE COPIA
+                  ====================================== */}
+
+                  {copiado === datos.cuenta && (
+                    <motion.p
+                      initial={{
+                        opacity: 0,
+                        y: 8,
+                      }}
+                      animate={{
+                        opacity: 1,
+                        y: 0,
+                      }}
+                      className="mt-4 text-sm"
+                      style={{
+                        color: COLORES.cafe,
+                        fontFamily: "'Playfair Display', serif",
+                      }}
+                    >
+                      ¡Número copiado correctamente!
+                    </motion.p>
+                  )}
+
+                  {errorCopia === datos.cuenta && (
+                    <p
+                      className="mt-4 text-sm"
+                      style={{
+                        color: COLORES.naranja,
+                      }}
+                    >
+                      No se pudo copiar automáticamente.
+                      Puedes seleccionar el número de cuenta.
+                    </p>
+                  )}
+                </div>
+              ))}
 
               {/* ======================================
                   MENSAJE FINAL
@@ -750,12 +807,10 @@ const Regalos = () => {
                 Gracias por ser parte
                 de nuestra historia.
               </p>
-
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-
     </section>
   );
 };
